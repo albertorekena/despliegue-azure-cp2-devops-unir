@@ -1,0 +1,4 @@
+subscription_id = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+acr_name = ""
+vm_admin_password = ""
+location = "West Europe"

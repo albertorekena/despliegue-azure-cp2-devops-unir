@@ -1,0 +1,67 @@
+- name: Obtener información y kubeconfig del cluster AKS
+  azure.azcollection.azure_rm_aks_info:
+    resource_group: "{{ aks_resource_group }}"
+    name: "{{ aks_cluster_name }}"
+    show_kubeconfig: user
+  register: aks_info
+
+- name: Guardar kubeconfig del cluster AKS en fichero local
+  ansible.builtin.copy:
+    content: "{{ aks_info.aks[0].kube_config[0] }}"
+    dest: "{{ playbook_dir }}/.aks-kubeconfig"
+    mode: '0600'
+
+- name: Crear namespace {{ aks_namespace }}
+  kubernetes.core.k8s:
+    kubeconfig: "{{ playbook_dir }}/.aks-kubeconfig"
+    state: present
+    definition:
+      apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: "{{ aks_namespace }}"
+
+- name: Crear PersistentVolumeClaim para app2
+  kubernetes.core.k8s:
+    kubeconfig: "{{ playbook_dir }}/.aks-kubeconfig"
+    state: present
+    definition: "{{ lookup('template', 'pvc.yml.j2') | from_yaml }}"
+
+- name: Desplegar app2-apache en AKS
+  kubernetes.core.k8s:
+    kubeconfig: "{{ playbook_dir }}/.aks-kubeconfig"
+    state: present
+    definition: "{{ lookup('template', 'deployment.yml.j2') | from_yaml }}"
+
+- name: Crear servicio LoadBalancer para app2
+  kubernetes.core.k8s:
+    kubeconfig: "{{ playbook_dir }}/.aks-kubeconfig"
+    state: present
+    definition: "{{ lookup('template', 'service.yml.j2') | from_yaml }}"
+
+- name: Esperar a que el Deployment app2-apache esté disponible
+  kubernetes.core.k8s_info:
+    kubeconfig: "{{ playbook_dir }}/.aks-kubeconfig"
+    kind: Deployment
+    name: app2-apache
+    namespace: "{{ aks_namespace }}"
+    wait: true
+    wait_condition:
+      type: Available
+      status: "True"
+    wait_timeout: 300
+
+- name: Obtener IP pública del servicio app2
+  kubernetes.core.k8s_info:
+    kubeconfig: "{{ playbook_dir }}/.aks-kubeconfig"
+    kind: Service
+    name: app2-apache
+    namespace: "{{ aks_namespace }}"
+  register: app2_svc
+  until: app2_svc.resources[0].status.loadBalancer.ingress is defined
+  retries: 20
+  delay: 15
+
+- name: Mostrar URL de acceso a app2
+  ansible.builtin.debug:
+    msg: "App2 accesible en: http://{{ app2_svc.resources[0].status.loadBalancer.ingress[0].ip }}"

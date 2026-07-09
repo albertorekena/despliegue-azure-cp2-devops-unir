@@ -1,0 +1,36 @@
+- name: Actualizar caché de apt
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Instalar Podman
+  ansible.builtin.apt:
+    name: podman
+    state: present
+
+- name: Iniciar sesión en el ACR
+  containers.podman.podman_login:
+    registry: "{{ acr_login_server }}"
+    username: "{{ acr_admin_username }}"
+    password: "{{ acr_admin_password }}"
+
+- name: Descargar imagen app1-nginx desde el ACR
+  containers.podman.podman_image:
+    name: "{{ app1_image }}"
+    state: present
+
+- name: Instalar unidad systemd del contenedor app1-nginx
+  ansible.builtin.template:
+    src: app1-nginx.service.j2
+    dest: /etc/systemd/system/app1-nginx.service
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Recargar systemd
+
+- name: Habilitar e iniciar servicio app1-nginx
+  ansible.builtin.systemd:
+    name: app1-nginx.service
+    enabled: true
+    state: started
+    daemon_reload: true

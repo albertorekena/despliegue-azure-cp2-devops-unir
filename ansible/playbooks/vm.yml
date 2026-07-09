@@ -1,0 +1,5 @@
+- name: Configurar VM con Podman y desplegar app1-nginx
+  hosts: vm
+  gather_facts: true
+  roles:
+    - podman_app

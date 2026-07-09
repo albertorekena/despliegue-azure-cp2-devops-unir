@@ -1,0 +1,3 @@
+- name: Recargar systemd
+  ansible.builtin.systemd:
+    daemon_reload: true

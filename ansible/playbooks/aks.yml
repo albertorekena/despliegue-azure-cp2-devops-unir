@@ -1,0 +1,6 @@
+- name: Desplegar app2-apache en AKS con almacenamiento persistente
+  hosts: local
+  gather_facts: false
+  become: false
+  roles:
+    - aks_app

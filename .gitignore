@@ -1,1 +1,14 @@
-recursos.txt
+/recursos.txt
+.DS_Store
+
+.terraform/
+*.tfstate
+*.tfstate.backup
+*.tfplan
+terraform.tfvars
+.env
+
+ansible/inventory/group_vars/all.yml
+ansible/inventory/hosts.ini
+ansible/playbooks/.aks-kubeconfig
+ansible/.venv/

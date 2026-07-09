@@ -1,0 +1,9 @@
+collections:
+  - name: containers.podman
+    version: ">=1.10.0"
+
+  - name: kubernetes.core
+    version: ">=2.3.0"
+
+  - name: azure.azcollection
+    version: ">=1.19.0"

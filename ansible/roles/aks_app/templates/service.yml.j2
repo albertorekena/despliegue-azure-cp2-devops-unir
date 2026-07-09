@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: app2-apache
+  namespace: {{ aks_namespace }}
+spec:
+  type: LoadBalancer
+  selector:
+    app: app2-apache
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
