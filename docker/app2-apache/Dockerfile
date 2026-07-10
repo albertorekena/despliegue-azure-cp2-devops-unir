@@ -1,7 +1,9 @@
-# alpine is lightweight and optimized for docker containers
-# tag: app2-nginx:casopractico2
-FROM httpd:2.4-alpine
+# php:8.3-apache incluye Apache httpd + mod_php ya integrados,
+# evitando tener que configurar PHP-FPM + mod_proxy_fcgi manualmente.
+# tag: app2-apache:casopractico2
+FROM php:8.3-apache
 
-COPY index.html /usr/local/apache2/htdocs/index.html
+# Docroot de esta imagen: /var/www/html
+COPY index.php /var/www/html/index.php
 
 EXPOSE 80

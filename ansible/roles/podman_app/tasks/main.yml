@@ -8,13 +8,13 @@
     name: podman
     state: present
 
-- name: Iniciar sesión en el ACR
+- name: Iniciar sesión en ACR
   containers.podman.podman_login:
     registry: "{{ acr_login_server }}"
     username: "{{ acr_admin_username }}"
     password: "{{ acr_admin_password }}"
 
-- name: Descargar imagen app1-nginx desde el ACR
+- name: Descargar imagen app1-nginx desde ACR
   containers.podman.podman_image:
     name: "{{ app1_image }}"
     state: present

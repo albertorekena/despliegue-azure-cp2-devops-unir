@@ -1,4 +1,4 @@
-# Main network
+# Main network for Podman VM
 resource "azurerm_virtual_network" "main" {
   name = "vnet-casopractico2"
   address_space = ["10.0.0.0/16"]

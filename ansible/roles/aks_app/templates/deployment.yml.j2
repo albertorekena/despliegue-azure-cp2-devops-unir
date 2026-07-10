@@ -13,10 +13,18 @@ spec:
       labels:
         app: app2-apache
     spec:
+      securityContext:
+        fsGroup: 33
       initContainers:
         - name: seed-content
           image: {{ app2_image }}
-          command: ["sh", "-c", "cp -r /usr/local/apache2/htdocs/. /mnt/persistent/"]
+          command:
+            - sh
+            - -c
+            - |
+              cp -r /var/www/html/. /mnt/persistent/
+              [ -f /mnt/persistent/contador.txt ] || echo 0 > /mnt/persistent/contador.txt
+              chmod -R g+w /mnt/persistent
           volumeMounts:
             - name: app2-storage
               mountPath: /mnt/persistent
@@ -27,7 +35,7 @@ spec:
             - containerPort: 80
           volumeMounts:
             - name: app2-storage
-              mountPath: /usr/local/apache2/htdocs
+              mountPath: /var/www/html
       volumes:
         - name: app2-storage
           persistentVolumeClaim:
